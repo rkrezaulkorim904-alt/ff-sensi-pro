@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF SENSI PRO OB56</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101014;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 18px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0;
+}
+
+header h1 {
+  color: #ff3535;
+  margin: 0;
+  font-size: 28px;
+}
+
+header p {
+  color: #aaa;
+}
+
+.card {
+  background: #1d1d24;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 7px;
+  color: #ddd;
+}
+
+select, button {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  border: none;
+  font-size: 15px;
+}
+
+select {
+  background: #2b2b34;
+  color: white;
+}
+
+button {
+  background: #ff3030;
+  color: white;
+  font-weight: bold;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #333;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid #333;
+}
+
+.stat strong {
+  color: #ff5050;
+  font-size: 20px;
+}
+
+.small {
+  color: #999;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>FF SENSI PRO</h1>
+  <p>FREE FIRE • OB56 • ALL DEVICES</p>
+</header>
+
+<div class="card">
+
+<label>Brand</label>
+<select id="brand">
+  <option>Redmi / Xiaomi</option>
+  <option>POCO</option>
+  <option>Samsung</option>
+  <option>Realme</option>
+  <option>OPPO</option>
+  <option>Vivo</option>
+  <option>Infinix</option>
+  <option>Tecno</option>
+  <option>iPhone</option>
+  <option>Other</option>
+</select>
+
+<label>Phone Model</label>
+<select id="model">
+  <option>Other / Generic</option>
+  <option>Redmi Note 14 4G</option>
+  <option>Redmi Note 13 4G</option>
+  <option>Redmi 13</option>
+  <option>POCO X6 Pro</option>
+  <option>Samsung Galaxy A15</option>
+  <option>Samsung Galaxy A25</option>
+  <option>Realme C55</option>
+  <option>Realme 12</option>
+  <option>Infinix Hot 50 Pro</option>
+  <option>Tecno Spark 20</option>
+  <option>iPhone 11</option>
+  <option>iPhone 13</option>
+</select>
+
+<label>RAM</label>
+<select id="ram">
+  <option value="2">2 GB</option>
+  <option value="3">3 GB</option>
+  <option value="4">4 GB</option>
+  <option value="6">6 GB</option>
+  <option value="8" selected>8 GB</option>
+  <option value="12">12 GB</option>
+  <option value="16">16 GB+</option>
+</select>
+
+<label>Gameplay Style</label>
+<select id="style">
+  <option value="head">Headshot Focus</option>
+  <option value="balanced">Balanced</option>
+  <option value="stable">Stable Aim</option>
+</select>
+
+<button onclick="generate()">
+GENERATE SENSITIVITY
+</button>
+
+</div>
+
+<div class="card" id="result">
+  <h3>Your Sensitivity Here</h3>
+  <p class="small">
+    Select your phone and RAM, then generate.
+  </p>
+</div>
+
+<button onclick="copySens()">
+COPY ALL SENSITIVITY
+</button>
+
+<button class="secondary" onclick="resetApp()">
+RESET
+</button>
+
+<script>
+
+let current = null;
+
+function generate() {
+
+  let ram = Number(
+    document.getElementById("ram").value
+  );
+
+  let style =
+    document.getElementById("style").value;
+
+  let model =
+    document.getElementById("model").value;
+
+  let base = {
+    general: 190,
+    red: 185,
+    two: 175,
+    four: 165,
+    sniper: 105,
+    free: 150
+  };
+
+  let adj =
+    ram <= 3 ? -10 :
+    ram <= 4 ? -5 :
+    ram >= 12 ? 3 : 0;
+
+  if (style === "balanced") {
+    base.general -= 12;
+    base.red -= 10;
+    base.two -= 8;
+  }
+
+  if (style === "stable") {
+    base.general -= 22;
+    base.red -= 18;
+    base.two -= 15;
+    base.four -= 12;
+  }
+
+  for (let key in base) {
+    base[key] = Math.max(
+      0,
+      Math.min(200, base[key] + adj)
+    );
+  }
+
+  current = base;
+
+  document.getElementById("result").innerHTML =
+    `<h3>YOUR SENSITIVITY</h3>
+    <p class="small">${model} • ${ram} GB RAM</p>
+    ${row("General", base.general)}
+    ${row("Red Dot", base.red)}
+    ${row("2x Scope", base.two)}
+    ${row("4x Scope", base.four)}
+    ${row("Sniper Scope", base.sniper)}
+    ${row("Free Look", base.free)}
+    <p class="small">
+      These are starter suggestions. Test in-game
+      and adjust to your preference.
+    </p>`;
+}
+
+function row(name, value) {
+  return `
+    <div class="stat">
+      <span>${name}</span>
+      <strong>${value}</strong>
+    </div>
+  `;
+}
+
+function copySens() {
+
+  if (!current) {
+    alert("Generate sensitivity first!");
+    return;
+  }
+
+  let text =
+    `FF OB56 SENSITIVITY\n` +
+    `General: ${current.general}\n` +
+    `Red Dot: ${current.red}\n` +
+    `2x Scope: ${current.two}\n` +
+    `4x Scope: ${current.four}\n` +
+    `Sniper: ${current.sniper}\n` +
+    `Free Look: ${current.free}`;
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Sensitivity copied!"))
+    .catch(() => alert(text));
+}
+
+function resetApp() {
+  current = null;
+
+  document.getElementById("result").innerHTML =
+    "<h3>Your Sensitivity Here</h3>";
+}
+
+</script>
+
+</body>
+</html>
